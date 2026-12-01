@@ -1,5 +1,3 @@
-import { categoryIndex } from '@/content/category-index'
-
 export interface NavLink {
   label: string
   href: string
@@ -20,91 +18,111 @@ export const primaryNav: NavItem[] = [
     label: 'Learn',
     href: '/learn',
     children: [
+      { label: 'Household Bill Guides', href: '/categories', description: 'Twelve bill categories, explained.' },
       { label: 'Articles & Guides', href: '/learn', description: 'Plain-English explainers, with sources.' },
       { label: 'Videos with Alice', href: '/videos', description: 'Long videos and Shorts.' },
       { label: 'Bill Updates', href: '/updates', description: 'Dated changes to rates and fees.' },
-      { label: 'Glossary', href: '/glossary', description: 'Billing terms, A to Z.' },
       { label: 'Bills by State', href: '/states', description: 'Resources for all 50 states and D.C.' },
-      { label: 'Ask Alice', href: '/ask-alice', description: 'Our upcoming bill assistant.' },
+      { label: 'Glossary', href: '/glossary', description: 'Billing terms, A to Z.' },
+      { label: 'Community Q&A', href: '/community', description: 'Ask a question or suggest a video.' },
     ],
   },
   {
-    label: 'Explore Bills',
-    href: '/categories',
-    children: categoryIndex.map((c) => ({ label: c.shortName, href: `/categories/${c.slug}` })),
-    allLink: { label: 'All 12 bill categories', href: '/categories' },
-  },
-  {
-    label: 'Tools',
+    label: 'Tools & Resources',
     href: '/tools',
     children: [
       { label: 'Electricity Cost Calculator', href: '/tools/electricity-cost', description: 'Estimate a bill or one appliance.' },
       { label: 'Compare Electricity Plans', href: '/compare/electricity-plans', description: 'Two plans, your usage, side by side.' },
+      { label: 'All Calculators', href: '/tools', description: 'Every tool, and what’s coming.' },
+      { label: 'Ask Alice', href: '/ask-alice', description: 'Our upcoming bill assistant.' },
+      { label: 'Get the App', href: '/app', description: 'Join the app waitlist.' },
+      { label: 'Ask About a Bill', href: '/community#ask', description: 'Send us a question about a charge.' },
+      { label: 'The Billix Brief', href: '/newsletter', description: 'Our email newsletter.' },
+      { label: 'Shop', href: '/shop', description: 'Handbook, free printables and merchandise.' },
     ],
-    allLink: { label: 'All tools and what’s coming', href: '/tools' },
   },
-  { label: 'Compare', href: '/compare' },
-  { label: 'Shop', href: '/shop' },
-  { label: 'Community', href: '/community' },
-  { label: 'Bill of the Month', href: '/bill-of-the-month' },
-  { label: 'Get the App', href: '/app' },
+  {
+    label: 'For Organizations',
+    href: '/organizations',
+    children: [
+      { label: 'Overview', href: '/organizations', description: 'How organizations work with Billix.' },
+      { label: 'Educational Programs', href: '/organizations/programs', description: 'Compare every program.' },
+      { label: 'Financial Readiness Pilot', href: '/organizations/financial-readiness', description: 'Our two-session introductory program.' },
+      { label: 'Community Workshops', href: '/organizations/workshops', description: '60 to 90 minute sessions on bills.' },
+      { label: 'Curriculum Licensing', href: '/organizations/curriculum-licensing', description: 'Materials your staff can teach.' },
+      { label: 'Sponsored Programs', href: '/organizations/sponsored-programs', description: 'Fund education for your community.' },
+      { label: 'Utility Assistance Solutions', href: '/organizations/utility-assistance', description: 'Technology for affordability programs.' },
+      { label: 'Institutional Resources', href: '/organizations/resources', description: 'Capability statement and samples.' },
+    ],
+    allLink: { label: 'Request a proposal', href: '/organizations/contact?request=proposal' },
+  },
+  {
+    label: 'About',
+    href: '/about',
+    children: [
+      { label: 'About Billix', href: '/about' },
+      { label: 'Our Mission', href: '/mission' },
+      { label: 'Editorial Standards', href: '/editorial-standards' },
+      { label: 'Meet Alice', href: '/meet-alice' },
+      { label: 'Contact', href: '/contact' },
+    ],
+  },
 ]
+
+/** The header's primary call to action. */
+export const headerCta: NavLink = { label: 'Contact Our Team', href: '/organizations/contact' }
 
 export const footerNav: { title: string; links: NavLink[] }[] = [
   {
-    title: 'Explore',
-    links: [
-      { label: 'Bill Categories', href: '/categories' },
-      { label: 'Electricity', href: '/categories/electricity' },
-      { label: 'Heating', href: '/categories/heating-cooling' },
-      { label: 'Water', href: '/categories/water-sewer' },
-      { label: 'Internet', href: '/categories/internet-phone' },
-      { label: 'Insurance', href: '/categories/insurance' },
-      { label: 'By State', href: '/states' },
-    ],
-  },
-  {
-    title: 'Resources',
-    links: [
-      { label: 'Learn', href: '/learn' },
-      { label: 'Calculators', href: '/tools' },
-      { label: 'Compare', href: '/compare' },
-      { label: 'Ask Alice', href: '/ask-alice' },
-      { label: 'Newsletter', href: '/newsletter' },
-      { label: 'Bill of the Month', href: '/bill-of-the-month' },
-      { label: 'Glossary', href: '/glossary' },
-      { label: 'Help Center', href: '/help' },
-    ],
-  },
-  {
-    title: 'Company',
+    title: 'Billix',
     links: [
       { label: 'About', href: '/about' },
       { label: 'Our Mission', href: '/mission' },
+      { label: 'Editorial Standards', href: '/editorial-standards' },
       { label: 'Meet Alice', href: '/meet-alice' },
-      { label: 'Contact', href: '/contact' },
       { label: 'Press', href: '/press' },
-      { label: 'Partnerships', href: '/partnerships' },
       { label: 'Work With Us', href: '/work-with-us' },
-      { label: 'For Relief Programs', href: '/business' },
       { label: 'Careers', href: '/careers' },
+      { label: 'Contact', href: '/contact' },
     ],
   },
   {
-    title: 'Shop',
+    title: 'Consumer Resources',
     links: [
-      { label: 'The Handbook', href: '/shop/household-utility-savings-handbook' },
-      { label: 'Free Printables', href: '/shop/collections/digital' },
-      { label: 'Merchandise', href: '/shop/collections/apparel' },
+      { label: 'Household Bills', href: '/categories' },
+      { label: 'Calculators', href: '/tools' },
+      { label: 'Educational Resources', href: '/learn' },
+      { label: 'Videos', href: '/videos' },
+      { label: 'State Resources', href: '/states' },
+      { label: 'Glossary', href: '/glossary' },
+      { label: 'Ask About a Bill', href: '/community#ask' },
+      { label: 'Get the App', href: '/app' },
+      { label: 'Shop', href: '/shop' },
+    ],
+  },
+  {
+    title: 'Organizations',
+    links: [
+      { label: 'Overview', href: '/organizations' },
+      { label: 'Educational Programs', href: '/organizations/programs' },
+      { label: 'Financial Readiness Pilot', href: '/organizations/financial-readiness' },
+      { label: 'Curriculum Licensing', href: '/organizations/curriculum-licensing' },
+      { label: 'Sponsored Programs', href: '/organizations/sponsored-programs' },
+      { label: 'Technology Solutions', href: '/organizations/utility-assistance' },
+      { label: 'Institutional Resources', href: '/organizations/resources' },
+      { label: 'Request a Proposal', href: '/organizations/contact?request=proposal' },
+    ],
+  },
+  {
+    title: 'Legal and Support',
+    links: [
+      { label: 'Privacy Policy', href: '/legal/privacy' },
+      { label: 'Terms of Use', href: '/legal/terms' },
+      { label: 'Accessibility', href: '/legal/accessibility' },
+      { label: 'Cookie Settings', href: '/legal/cookies' },
+      { label: 'Help Center', href: '/help' },
       { label: 'Order Support', href: '/help#orders' },
-    ],
-  },
-  {
-    title: 'App',
-    links: [
-      { label: 'iOS', href: '/app#download' },
-      { label: 'Android', href: '/app#download' },
-      { label: 'App Updates', href: '/app#updates' },
+      { label: 'Partnerships', href: '/partnerships' },
     ],
   },
 ]

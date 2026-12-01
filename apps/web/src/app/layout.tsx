@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Inter, Courier_Prime } from 'next/font/google'
 import './globals.css'
-import { site } from '@/config/site'
+import { activeSocialLinks, site } from '@/config/site'
+import { company } from '@/content/organizations'
+import { jsonLd, OG_IMAGE } from '@/lib/seo'
+import { CampaignCapture } from '@/components/organizations/tracking'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { CartProvider } from '@/components/shop/cart'
@@ -12,16 +15,12 @@ const receipt = Courier_Prime({ variable: '--font-mono-receipt', subsets: ['lati
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: 'Billix: Understand Your Bills. Keep More of Your Money.', template: '%s | Billix' },
+  title: { default: 'Billix: Household Financial Education for Families and Organizations', template: '%s | Billix' },
   description: site.description,
   applicationName: 'Billix',
-  openGraph: {
-    type: 'website',
-    siteName: 'Billix',
-    title: 'Billix: Your bills shouldn’t be a mystery',
-    description: site.description,
-    images: [{ url: '/brand/og-image.png', width: 1200, height: 630, alt: 'Billix' }],
-  },
+  // No share title or description here: pages without their own fall back to their page
+  // title and description, instead of every shared link showing the homepage's.
+  openGraph: { type: 'website', siteName: 'Billix', images: [OG_IMAGE] },
   twitter: { card: 'summary_large_image' },
   alternates: { canonical: '/' },
 }
@@ -33,11 +32,25 @@ export const viewport: Viewport = {
 const orgJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${site.url}/#organization`,
   name: 'Billix',
+  legalName: company.legalName,
   url: site.url,
   logo: `${site.url}/brand/billix-logo.png`,
   email: site.email,
-  description: site.description,
+  description: company.positioning,
+  foundingDate: company.foundedIso,
+  address: { '@type': 'PostalAddress', addressRegion: 'MI', addressCountry: 'US' },
+  sameAs: activeSocialLinks.map((s) => s.url),
+}
+
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Billix',
+  url: site.url,
+  publisher: { '@id': `${site.url}/#organization` },
+  potentialAction: { '@type': 'SearchAction', target: `${site.url}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -46,7 +59,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-screen flex-col">
         {/* Enables scroll-reveal styles only when JavaScript runs, so content is never hidden without it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(orgJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd) }} />
+        <CampaignCapture />
         <CartProvider>
           <SiteHeader />
           <main id="main" className="flex-1">

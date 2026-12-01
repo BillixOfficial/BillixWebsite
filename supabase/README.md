@@ -22,8 +22,18 @@ alerts at `info@billixapp.com`; override with `EMAIL_FROM`, `EMAIL_REPLY_TO`,
 `CONTACT_INBOX`, `SITE_URL`, `CORS_ORIGINS`, `TOKEN_SECRET`, `IP_HASH_SALT`.
 
 Read submissions in the Supabase Table Editor: `contact_messages`,
-`community_questions`, `community_video_ideas`, `newsletter_subscribers`,
-`waitlist_entries`, `bill_of_month_entries`.
+`organization_inquiries`, `community_questions`, `community_video_ideas`,
+`newsletter_subscribers`, `waitlist_entries`, `bill_of_month_entries`.
+
+**Organization inquiries** (`/organizations/contact`, `POST /v1/organizations/inquiries`):
+- Business contact details, the service and request type, optional program details,
+  the page and campaign link (UTM) that led to the form. Alerts go to `CONTACT_INBOX`
+  with Reply-To set to the sender. Work the leads by changing `status`
+  (`new`, `contacted`, `qualified`, `proposal`, `won`, `lost`, `closed`).
+- Deploy order: apply `migrations/20261130000001_organization_inquiries.sql`, then
+  deploy the function, then the website. Until the function is redeployed the site
+  falls back to `POST /v1/contact` (topic `partnerships` or `business`), so no inquiry
+  is lost if the website ships first.
 
 **Bill of the Month** (`/bill-of-the-month`):
 - Open or close entries by editing the one row in `bill_of_month_settings`

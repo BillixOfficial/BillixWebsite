@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Source for public/brand/og-image.png, the picture shown when a billixapp.com link is shared.
+  Render with:  node scripts/og-image/render.mjs   (from apps/web)
+  Same look as the site: warm white, the logo lockup, the homepage headline in Bricolage
+  Grotesque with the yellow marker, and Alice's close-up on the gold disc.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: 'Bricolage';
+    src: url('../org-docs/fonts/BricolageGrotesque[opsz,wdth,wght].ttf') format('truetype');
+    font-weight: 200 800;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #fbfaf7;
+    font-family: 'Bricolage', sans-serif;
+    color: #163f3b;
+    position: relative;
+  }
+  .rule { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #163f3b; }
+  .col {
+    position: absolute; left: 72px; top: 56px; bottom: 50px; width: 690px;
+    display: flex; flex-direction: column;
+  }
+  .lockup { display: flex; align-items: center; gap: 14px; }
+  .lockup img { width: 60px; height: 60px; }
+  .lockup span { font-size: 38px; font-weight: 800; letter-spacing: -0.04em; }
+  h1 {
+    margin-top: 40px;
+    font-size: 58px; line-height: 1.04; font-weight: 800; letter-spacing: -0.045em;
+    font-variation-settings: 'opsz' 96;
+  }
+  .mark {
+    background: linear-gradient(transparent 12%, #f5c451 12%, #f5c451 92%, transparent 92%);
+    padding: 0 0.12em; border-radius: 0.12em; color: #0f2e2b;
+  }
+  p.sub { margin-top: 26px; font-size: 26px; line-height: 1.38; font-weight: 500; color: #3f5552; }
+  .url { margin-top: auto; font-size: 23px; font-weight: 700; color: #1f5f58; letter-spacing: -0.01em; }
+  .alice { position: absolute; right: 64px; bottom: 14px; width: 340px; height: 470px; }
+  .alice .disc { position: absolute; left: 0; right: 0; bottom: 0; height: 340px; border-radius: 50%; background: #f8e6bf; }
+  .alice img { position: absolute; left: 50%; bottom: 0; height: 450px; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+  <div class="col">
+    <div class="lockup"><img src="../../public/brand/billix-logo-transparent.png" alt=""><span>Billix</span></div>
+    <h1>Making household expenses easier to understand, manage and <span class="mark">afford.</span></h1>
+    <p class="sub">Free bill guides for households. Workshops and programs for the organizations that serve them.</p>
+    <div class="url">billixapp.com</div>
+  </div>
+  <div class="alice"><div class="disc"></div><img src="../../public/alice/hd/explaining.webp" alt=""></div>
+  <div class="rule"></div>
+</body>
+</html>

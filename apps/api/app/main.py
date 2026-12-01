@@ -15,6 +15,7 @@ from app.modules.community.router import router as community_router
 from app.modules.contact.router import router as contact_router
 from app.modules.health.router import router as health_router
 from app.modules.newsletter.router import router as newsletter_router
+from app.modules.organizations.router import router as organizations_router
 from app.modules.waitlist.router import router as waitlist_router
 
 log = logging.getLogger("app.request")
@@ -62,7 +63,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     register_error_handlers(app)
-    for r in (health_router, newsletter_router, waitlist_router, contact_router, community_router):
+    for r in (
+        health_router,
+        newsletter_router,
+        waitlist_router,
+        contact_router,
+        organizations_router,
+        community_router,
+    ):
         app.include_router(r)
     return app
 

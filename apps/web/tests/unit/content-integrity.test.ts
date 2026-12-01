@@ -10,6 +10,11 @@ import { states } from '@/content/states'
 import { infoPages } from '@/content/pages'
 import { legalPages } from '@/content/legal'
 import { categoryIndex } from '@/content/category-index'
+import { segments } from '@/content/organizations'
+import * as org from '@/content/organizations'
+import { caseStudies, isPublishable, publishedCaseStudies } from '@/content/case-studies'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { checkoutLive } from '@/lib/shop/stripe'
 import type { ArticleBlock, Source } from '@/content/types'
 
@@ -23,7 +28,7 @@ function allStrings(value: unknown): string[] {
   return []
 }
 
-const staticRoutes = new Set(['/', '/categories', '/learn', '/videos', '/updates', '/glossary', '/tools', '/tools/electricity-cost', '/compare', '/compare/electricity-plans', '/shop', '/cart', '/account', '/community', '/community/guidelines', '/bill-of-the-month', '/app', '/social', '/states', '/ask-alice', '/newsletter', '/meet-alice', '/contact', '/business', '/search'])
+const staticRoutes = new Set(['/', '/categories', '/learn', '/videos', '/updates', '/glossary', '/tools', '/tools/electricity-cost', '/compare', '/compare/electricity-plans', '/shop', '/cart', '/account', '/community', '/community/guidelines', '/bill-of-the-month', '/app', '/social', '/states', '/ask-alice', '/newsletter', '/meet-alice', '/contact', '/about', '/search', '/organizations', '/organizations/programs', '/organizations/financial-readiness', '/organizations/workshops', '/organizations/curriculum-licensing', '/organizations/sponsored-programs', '/organizations/utility-assistance', '/organizations/resources', '/organizations/contact'])
 const dynamicRoutes = new Set([
   ...getCategories().map((c) => `/categories/${c.slug}`),
   ...getAllArticles().map((a) => `/learn/${a.slug}`),
@@ -32,6 +37,7 @@ const dynamicRoutes = new Set([
   ...infoPages.map((p) => `/${p.slug}`),
   ...legalPages.map((p) => `/legal/${p.slug}`),
   ...products.map((p) => `/shop/${p.slug}`),
+  ...segments.map((s) => `/organizations/${s.slug}`),
 ])
 const glossarySlugs = new Set(getGlossary().map((t) => t.slug))
 
@@ -141,5 +147,59 @@ describe('content integrity', () => {
     expect(checkoutLive()).toBe(false) // checkout opens only when a Stripe key is configured
     if (key !== undefined) process.env.STRIPE_SECRET_KEY = key
     for (const t of getTools().filter((x) => x.status === 'available')) expect(t.href).toMatch(/^\/tools\//)
+  })
+})
+
+describe('institutional (organizations) content', () => {
+  const orgLinks = (): string[] => [
+    ...org.offerings.map((o) => o.href),
+    ...org.workshopTopics.flatMap((t) => t.builtFrom.map((b) => b.href)),
+    ...org.capabilities.flatMap((c) => (c.link ? [c.link.href] : [])),
+    ...org.audiencesServed.map((a) => a.href),
+    ...org.segments.map((s) => `/organizations/${s.slug}`),
+  ]
+
+  it('every link resolves to a real route', () => {
+    const problems = orgLinks().map((h) => checkLink(h)).filter(Boolean)
+    expect(problems).toEqual([])
+  })
+
+  it('publishes no prices (pricing is only given in written proposals)', () => {
+    const money = /\$\s?\d|\d\s?(dollars|USD)\b|per (participant|session|seat)\b/i
+    const strings = allStrings(org).filter((x) => money.test(x))
+    expect(strings).toEqual([])
+    // Page and component source for the institutional pages, too.
+    const roots = ['src/app/organizations', 'src/components/organizations', 'src/app/about']
+    const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]))
+    const files = roots.flatMap((r) => walk(r))
+    const offenders = files.filter((f) => /\.(tsx?|md)$/.test(f) && /(?<![{`])\$\s?\d/.test(readFileSync(f, 'utf8')))
+    expect(offenders).toEqual([])
+  })
+
+  it('downloadable resources exist with the advertised page counts', () => {
+    const problems = org.resources.flatMap((r) => {
+      const file = join('public', r.href)
+      if (!existsSync(file)) return [`${r.id}: missing ${file}`]
+      const pdf = readFileSync(file).toString('latin1')
+      const pages = (pdf.match(/\/Type\s*\/Page(?!s)/g) ?? []).length
+      return pages === r.pages ? [] : [`${r.id}: ${pages} pages, page says ${r.pages}`]
+    })
+    expect(problems).toEqual([])
+  })
+
+  it('labels technology honestly: only live tools are marked available', () => {
+    const available = org.capabilities.filter((c) => c.status === 'available').map((c) => c.name)
+    expect(available).toEqual(['Household assistance navigation'])
+  })
+
+  it('publishes no case study without written approvals', () => {
+    expect(caseStudies.filter((c) => c.published && !isPublishable(c))).toEqual([])
+    expect(publishedCaseStudies).toEqual([])
+  })
+
+  it('learning outcomes are phrased as objectives, not guaranteed results', () => {
+    const guarantee = /\b(guarantee[sd]?|proven|will save|save you|increase[sd]? savings)\b/i
+    const offenders = allStrings(org).filter((x) => guarantee.test(x) && !/doesn’t guarantee|can’t determine|not guaranteed|no .*guarantee|don’t promise/i.test(x))
+    expect(offenders).toEqual([])
   })
 })

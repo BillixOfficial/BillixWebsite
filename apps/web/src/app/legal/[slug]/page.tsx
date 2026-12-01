@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getLegalPage, legalPages } from '@/content/legal'
+import { pageMetadata } from '@/lib/seo'
 import { Blocks } from '@/components/content/rich-text'
-import { Callout, formatDate } from '@/components/ui/primitives'
+import { formatDate } from '@/components/ui/primitives'
 
 export function generateStaticParams() {
   return legalPages.map((p) => ({ slug: p.slug }))
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/legal/[slug]'>): Promise<Metadata> {
   const { slug } = await params
   const p = getLegalPage(slug)
-  return p ? { title: p.title, description: p.summary, alternates: { canonical: `/legal/${p.slug}` } } : {}
+  return p ? pageMetadata({ title: p.title, description: p.summary, path: `/legal/${p.slug}`, noindex: p.noindex }) : {}
 }
 
 export default async function LegalPageRoute({ params }: PageProps<'/legal/[slug]'>) {
@@ -32,7 +33,6 @@ export default async function LegalPageRoute({ params }: PageProps<'/legal/[slug
       <article className="max-w-3xl">
         <h1 className="text-[clamp(2rem,4.5vw,3rem)] font-semibold text-teal-deep">{p.title}</h1>
         <p className="mt-2 text-sm text-muted">Last updated {formatDate(p.updated)}</p>
-        {!p.reviewed && <Callout tone="warning" title="Draft">This page is a working draft that describes how Billix works today. It is pending legal review and may change.</Callout>}
         <div className="prose-billix">
           {p.sections.map((s) => (
             <section key={s.id} aria-labelledby={s.id} className="mt-10">

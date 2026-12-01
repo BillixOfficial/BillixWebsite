@@ -8,9 +8,9 @@ const env = (value: string | undefined) => (value && value.trim() ? value.trim()
 
 export const site = {
   name: 'Billix',
-  tagline: 'Understand Your Bills. Keep More of Your Money.',
+  tagline: 'Making household expenses easier to understand, manage and afford.',
   description:
-    'Billix explains the household bills you pay: why costs change, how charges are calculated, and what options you have. Free guides, calculators and videos with Alice.',
+    'Practical financial education, affordability resources and technology for households and the organizations that serve them. Free bill guides, tools and videos.',
   url: env(process.env.NEXT_PUBLIC_SITE_URL) ?? 'http://localhost:3000',
   email: 'info@billixapp.com',
   /** Base URL of the Billix API (apps/api). Forms are disabled when unset. */

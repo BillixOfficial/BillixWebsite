@@ -35,9 +35,12 @@ def str_enum(*values: str, length: int = 32) -> Enum:
     )
 
 
-def check_in(column: str, values: tuple[str, ...]) -> CheckConstraint:
+def check_in(column: str, values: tuple[str, ...], *, nullable: bool = False) -> CheckConstraint:
     allowed = ", ".join(f"'{v}'" for v in values)
-    return CheckConstraint(f"{column} IN ({allowed})", name=f"{column}_valid")
+    expr = f"{column} IN ({allowed})"
+    if nullable:
+        expr = f"{column} IS NULL OR {expr}"
+    return CheckConstraint(expr, name=f"{column}_valid")
 
 
 class TimestampedBase(Base):

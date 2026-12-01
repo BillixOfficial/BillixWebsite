@@ -5,8 +5,8 @@ const API = 'http://localhost:8000'
 
 test('homepage hero bill explains a line when tapped', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your bills shouldn')
-  await expect(page.getByRole('link', { name: 'Explore your bills' })).toHaveAttribute('href', '/categories')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Making household expenses easier to understand')
+  await expect(page.getByRole('link', { name: 'Explore Free Resources' })).toHaveAttribute('href', '/learn')
   await page.getByRole('button', { name: /Distribution/ }).click()
   await expect(page.getByText('poles, wires and substations')).toBeVisible()
 })
@@ -34,7 +34,7 @@ test('every category page renders all 13 sections', async ({ page }) => {
   for (const id of ['overview', 'how-it-works', 'charges', 'why-costs-rise', 'read-your-bill', 'review', 'tools', 'compare', 'videos', 'articles', 'faq', 'by-state', 'shop']) {
     await expect(page.locator(`section#${id}`)).toHaveCount(1)
   }
-  await expect(page.getByRole('heading', { name: 'Sources' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sources', exact: true })).toBeVisible()
 })
 
 test('electricity calculator computes a bill from user inputs', async ({ page }) => {
@@ -90,8 +90,9 @@ test('mobile menu opens full screen and navigates', async ({ page, isMobile }) =
   const menu = page.locator('#mobile-nav')
   await expect(menu).toBeVisible()
   expect((await menu.boundingBox())!.height).toBeGreaterThan(300)
-  await menu.getByText('Explore Bills').click()
-  await menu.getByRole('link', { name: 'Water & Sewer' }).click()
-  await expect(page).toHaveURL(/\/categories\/water-sewer$/)
+  await expect(menu.getByRole('link', { name: 'Contact Our Team' })).toBeVisible()
+  await menu.getByText('For Organizations').click()
+  await menu.getByRole('link', { name: 'Financial Readiness Pilot' }).click()
+  await expect(page).toHaveURL(/\/organizations\/financial-readiness$/)
   await expect(menu).toHaveCount(0)
 })
