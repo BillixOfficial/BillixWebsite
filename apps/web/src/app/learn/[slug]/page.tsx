@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ForOrganizationsNote } from '@/components/organizations/for-organizations-note'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CalendarCheck, Clock, MapPin } from 'lucide-react'
@@ -141,6 +142,10 @@ export default async function ArticlePage({ params }: PageProps<'/learn/[slug]'>
             <ShareTools title={a.title} path={`/learn/${a.slug}`} />
           </div>
         </aside>
+      </div>
+
+      <div className="container-x pb-10">
+        <ForOrganizationsNote context="article" />
       </div>
 
       {related.length > 0 && (

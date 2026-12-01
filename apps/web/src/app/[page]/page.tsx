@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getInfoPage, infoPages } from '@/content/pages'
 import { Blocks } from '@/components/content/rich-text'
+import { pageMetadata } from '@/lib/seo'
 import { AliceFace } from '@/components/brand/alice'
 import { ButtonLink, PageHeader, Section } from '@/components/ui/primitives'
 
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/[page]'>): Promise<Metadata> {
   const { page } = await params
   const p = getInfoPage(page)
-  return p ? { title: p.title, description: p.description, alternates: { canonical: `/${p.slug}` } } : {}
+  return p ? pageMetadata({ title: p.title, description: p.description, path: `/${p.slug}` }) : {}
 }
 
 export default async function InfoPageRoute({ params }: PageProps<'/[page]'>) {

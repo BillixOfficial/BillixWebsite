@@ -9,6 +9,8 @@
 // Deployed with JWT verification off: these are anonymous public form endpoints.
 // Abuse protection is validation, a honeypot field and per-IP rate limits below.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4'
+import { EMAIL_ASSETS } from './email-assets.ts'
+import { contactAlert, inquiryAlert, newsletterAlready, newsletterConfirm, newsletterWelcome, type Brand } from './email.ts'
 
 const env = (k: string) => Deno.env.get(k)?.trim() || undefined
 const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -26,6 +28,14 @@ const LIMITS = { write: 5, token: 20, upload: 3 } as const // per IP per minute
 const EMAIL_FROM = env('EMAIL_FROM') ?? 'The Billix Brief <info@emails.billixapp.com>'
 const REPLY_TO = env('EMAIL_REPLY_TO') ?? 'info@billixapp.com'
 const CONTACT_INBOX = env('CONTACT_INBOX') ?? 'info@billixapp.com'
+// Team alerts use a different display name on the same verified sender address.
+const FROM_ADDRESS = EMAIL_FROM.match(/<([^>]+)>/)?.[1] ?? EMAIL_FROM
+const ALERT_FROM_NAME = 'Billix Website'
+// HTML emails load the logo and Alice from this function (see /assets below), so they don't depend on the website.
+const BRAND: Brand = {
+  assets: env('EMAIL_ASSET_BASE') ?? `${(env('SUPABASE_URL') ?? '').replace(/\/$/, '')}/functions/v1/api/assets`,
+  site: SITE_URL,
+}
 
 const db = createClient(env('SUPABASE_URL') ?? '', SERVICE_KEY, { auth: { persistSession: false } })
 
@@ -153,7 +163,7 @@ async function rateLimit(ipHash: string | null, bucket: keyof typeof LIMITS) {
 }
 
 // ---------- email ----------
-interface Mail { to: string; subject: string; text: string; replyTo?: string; kind: string }
+interface Mail { to: string; subject: string; text: string; html?: string; fromName?: string; replyTo?: string; kind: string }
 async function sendMail(m: Mail) {
   const key = env('RESEND_API_KEY')
   if (!key) {
@@ -164,7 +174,7 @@ async function sendMail(m: Mail) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: EMAIL_FROM, to: [m.to], subject: m.subject, text: m.text, reply_to: m.replyTo ?? REPLY_TO }),
+    body: JSON.stringify({ from: m.fromName ? `${m.fromName} <${FROM_ADDRESS}>` : EMAIL_FROM, to: [m.to], subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), reply_to: m.replyTo ?? REPLY_TO }),
   })
   if (!res.ok) console.error(JSON.stringify({ msg: 'email_failed', kind: m.kind, status: res.status }))
 }
@@ -186,8 +196,10 @@ async function longLivedTokens(sub: Pick<Sub, 'id' | 'token_version'>) {
   const manage = await hmac(s, `manage:${sub.id}:${sub.token_version}`, 'b64url')
   return { unsub, manage, unsubscribe_token_hash: await sha256(unsub), manage_token_hash: await sha256(manage) }
 }
+const prefsUrl = (manage: string) => `${SITE_URL}/newsletter/preferences?token=${manage}`
+const unsubUrl = (unsub: string) => `${SITE_URL}/newsletter/unsubscribe?token=${unsub}`
 const links = (unsub: string, manage: string) =>
-  `Manage your preferences: ${SITE_URL}/newsletter/preferences?token=${manage}\nUnsubscribe: ${SITE_URL}/newsletter/unsubscribe?token=${unsub}\n`
+  `Manage your preferences: ${prefsUrl(manage)}\nUnsubscribe: ${unsubUrl(unsub)}\n`
 const now = () => new Date().toISOString()
 
 async function subscribe(b: Body, ipHash: string | null) {
@@ -205,7 +217,7 @@ async function subscribe(b: Body, ipHash: string | null) {
   if (existing && existing.status === 'active') {
     const t = await longLivedTokens(existing)
     await db.from('newsletter_subscribers').update({ unsubscribe_token_hash: t.unsubscribe_token_hash, manage_token_hash: t.manage_token_hash, updated_at: now() }).eq('id', existing.id)
-    return background(sendMail({ to: email!, kind: 'newsletter_already_subscribed', subject: "You're already subscribed to The Billix Brief", text: "Someone (hopefully you) tried to subscribe this address to The Billix Brief. You're already on the list, so nothing changed.\n\n" + links(t.unsub, t.manage) }))
+    return background(sendMail({ to: email!, kind: 'newsletter_already_subscribed', subject: "You're already subscribed to The Billix Brief", text: "Someone (hopefully you) tried to subscribe this address to The Billix Brief. You're already on the list, so nothing changed.\n\n" + links(t.unsub, t.manage), html: newsletterAlready(BRAND, { email: email!, manageUrl: prefsUrl(t.manage), unsubscribeUrl: unsubUrl(t.unsub) }) }))
   }
 
   const confirm = newToken()
@@ -230,8 +242,9 @@ async function subscribe(b: Body, ipHash: string | null) {
   const t = await longLivedTokens(sub)
   await db.from('newsletter_subscribers').update({ unsubscribe_token_hash: t.unsubscribe_token_hash, manage_token_hash: t.manage_token_hash }).eq('id', sub.id)
   background(sendMail({
-    to: email!, kind: 'newsletter_confirm', subject: 'Confirm your subscription to The Billix Brief',
+    to: email!, kind: 'newsletter_confirm', subject: 'Confirm your email for The Billix Brief',
     text: `Confirm your subscription: ${SITE_URL}/newsletter/confirm?token=${confirm}\n\nThis link expires in ${CONFIRM_TTL_HOURS} hours. If you didn't sign up, ignore this email and you won't hear from us.\n\nUnsubscribe: ${SITE_URL}/newsletter/unsubscribe?token=${t.unsub}\n`,
+    html: newsletterConfirm(BRAND, { email: email!, confirmUrl: `${SITE_URL}/newsletter/confirm?token=${confirm}`, unsubscribeUrl: unsubUrl(t.unsub), hours: CONFIRM_TTL_HOURS }),
   }))
 }
 
@@ -242,7 +255,7 @@ async function confirm(b: Body) {
   const t = await longLivedTokens(sub)
   const { error } = await db.from('newsletter_subscribers').update({ status: 'active', confirmed_at: now(), confirm_token_hash: null, confirm_token_expires_at: null, unsubscribe_token_hash: t.unsubscribe_token_hash, manage_token_hash: t.manage_token_hash, updated_at: now() }).eq('id', sub.id)
   if (error) throw error
-  background(sendMail({ to: sub.email, kind: 'newsletter_welcome', subject: 'Welcome to The Billix Brief', text: "You're in. Expect plain-English bill explainers in your inbox.\n\n" + links(t.unsub, t.manage) }))
+  background(sendMail({ to: sub.email, kind: 'newsletter_welcome', subject: 'Welcome to The Billix Brief', text: "You're in. Expect plain-English bill explainers in your inbox.\n\n" + links(t.unsub, t.manage), html: newsletterWelcome(BRAND, { email: sub.email, manageUrl: prefsUrl(t.manage), unsubscribeUrl: unsubUrl(t.unsub) }) }))
   return { status: 'active', message: "You're subscribed to The Billix Brief." }
 }
 
@@ -299,6 +312,7 @@ async function waitlist(b: Body, ipHash: string | null) {
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const newReference = () => 'BLX-' + [...crypto.getRandomValues(new Uint8Array(8))].map((n) => REF_ALPHABET[n % REF_ALPHABET.length]).join('')
 const CONTACT_THANKS = 'Thanks for reaching out. We read every message and reply within a few business days.'
+const CONTACT_TOPIC_LABELS: Record<string, string> = { general: 'General question', press: 'Press & media', partnerships: 'Partnerships', business: 'Business solutions', support: 'Help with the site', correction: 'Report a correction' }
 
 async function contact(b: Body, ipHash: string | null) {
   const v = new V(b, ['name', 'email', 'topic', 'message', 'website'])
@@ -312,7 +326,11 @@ async function contact(b: Body, ipHash: string | null) {
   if (bot) return { reference, message: CONTACT_THANKS }
   const { error } = await db.from('contact_messages').insert({ id: crypto.randomUUID(), reference, name, email, topic, message, status: 'new', ip_hash: ipHash, created_at: now(), updated_at: now() })
   if (error) throw error
-  background(sendMail({ to: CONTACT_INBOX, replyTo: email, kind: 'contact_notification', subject: `[Billix contact · ${topic}] ${reference}`, text: `Reference: ${reference}\nTopic: ${topic}\nFrom: ${name} <${email}>\n\n${message}\n` }))
+  background(sendMail({
+    to: CONTACT_INBOX, replyTo: email, fromName: ALERT_FROM_NAME, kind: 'contact_notification', subject: `New message from ${name!.slice(0, 60)}: ${CONTACT_TOPIC_LABELS[topic!] ?? topic}`,
+    text: `Reference: ${reference}\nTopic: ${topic}\nFrom: ${name} <${email}>\n\n${message}\n`,
+    html: contactAlert(BRAND, { reference, receivedAt: now(), topic: CONTACT_TOPIC_LABELS[topic!] ?? topic!, name: name!, email: email!, message: message! }),
+  }))
   return { reference, message: CONTACT_THANKS }
 }
 
@@ -350,6 +368,104 @@ async function videoIdea(b: Body, ipHash: string | null) {
   return { id, moderation_status: 'pending', message: 'Thanks! Your video idea is in our review queue.' }
 }
 
+// ---------- institutional inquiries (/organizations/contact) ----------
+// Business contact details only. Same allowlists as apps/web/src/lib/inquiry.ts and
+// apps/api/app/modules/organizations. Attribution fields are filled in by the site,
+// so invalid values are dropped quietly instead of failing the visitor's submission.
+const INQUIRY = {
+  services: ['workshops', 'financial-readiness-pilot', 'curriculum-licensing', 'sponsored-programs', 'utility-assistance', 'staff-training', 'partnership', 'other'],
+  requests: ['information', 'consultation', 'proposal', 'demonstration', 'materials'],
+  orgTypes: ['bank-credit-union', 'nonprofit', 'housing', 'workforce', 'government', 'utility', 'education', 'corporate-sponsor', 'other'],
+  participants: ['under-25', '25-100', '100-500', '500-plus', 'unsure'],
+  timelines: ['within-3-months', '3-6-months', '6-12-months', 'exploring'],
+  formats: ['virtual', 'in-person', 'hybrid', 'organization-led', 'unsure'],
+} as const
+const INQUIRY_LABELS: Record<string, string> = {
+  workshops: 'Community workshops', 'financial-readiness-pilot': 'Household Financial Readiness Pilot', 'curriculum-licensing': 'Curriculum licensing',
+  'sponsored-programs': 'Sponsored community programs', 'utility-assistance': 'Utility assistance solutions', 'staff-training': 'Staff training',
+  partnership: 'General partnership inquiry', other: 'Other',
+  information: 'Information', consultation: 'Consultation call', proposal: 'Written proposal', demonstration: 'Demonstration', materials: 'Sample materials',
+  'bank-credit-union': 'Bank or credit union', nonprofit: 'Nonprofit', housing: 'Housing organization', workforce: 'Workforce development organization',
+  government: 'Government agency', utility: 'Utility provider', education: 'Educational institution', 'corporate-sponsor': 'Corporate sponsor',
+  'under-25': 'Up to 25', '25-100': '26 to 100', '100-500': '101 to 500', '500-plus': 'More than 500', unsure: 'Not sure yet',
+  'within-3-months': 'Within 3 months', '3-6-months': '3 to 6 months', '6-12-months': '6 to 12 months', exploring: 'Just exploring',
+  virtual: 'Live virtual sessions', 'in-person': 'In person', hybrid: 'A mix of virtual and in person', 'organization-led': 'Their staff would teach the material',
+}
+const label = (v: string | null | undefined) => (v ? INQUIRY_LABELS[v] ?? v : null)
+const PHONE_RE = /^[0-9+().\-\s xX]{7,40}$/
+const UTM_RE = /^[A-Za-z0-9._\-+ ]{1,100}$/
+const HOST_RE = /^[a-z0-9.-]{1,100}$/
+const PATH_RE = /^\/[A-Za-z0-9\-._~/]{0,199}$/
+const oneLine = (s: string | undefined) => s?.replace(/\s+/g, ' ')
+const clean = (re: RegExp, v: unknown) => (typeof v === 'string' && re.test(v.trim()) ? v.trim() : null)
+const INQUIRY_THANKS = 'Thank you. Your inquiry is with the Billix team. We reply within two business days.'
+const INQUIRY_FIELDS = ['full_name', 'organization', 'email', 'job_title', 'phone', 'organization_type', 'service', 'request_type', 'participants', 'timeline', 'delivery_format', 'state', 'availability', 'message', 'source_path', 'landing_path', 'referrer_host', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'website']
+const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const
+
+async function organizationInquiry(b: Body, ipHash: string | null) {
+  // Empty selects arrive as "" from some clients: treat them as not chosen.
+  for (const k of ['organization_type', 'participants', 'timeline', 'delivery_format', 'request_type', 'state', 'phone', 'job_title', 'availability']) if (b[k] === '') delete b[k]
+  const v = new V(b, INQUIRY_FIELDS)
+  const fullName = oneLine(v.str('full_name', { max: 120 }))
+  const organization = oneLine(v.str('organization', { max: 160 }))
+  const email = v.email('email')
+  const service = v.oneOf('service', INQUIRY.services)
+  const requestType = b.request_type === undefined ? 'information' : v.oneOf('request_type', INQUIRY.requests)
+  const jobTitle = oneLine(v.str('job_title', { max: 120, optional: true }))
+  const phone = v.str('phone', { max: 40, optional: true })
+  if (phone && !PHONE_RE.test(phone)) v.fields.phone ??= 'Enter a valid phone number'
+  const orgType = v.oneOf('organization_type', INQUIRY.orgTypes, true)
+  const participants = v.oneOf('participants', INQUIRY.participants, true)
+  const timeline = v.oneOf('timeline', INQUIRY.timelines, true)
+  const format = v.oneOf('delivery_format', INQUIRY.formats, true)
+  const state = v.state('state')
+  const availability = v.str('availability', { min: 0, max: 300, optional: true })
+  const message = v.str('message', { min: 10, max: 4000 })
+  const bot = v.honeypot()
+  v.done()
+  const reference = newReference()
+  if (bot) return { reference, message: INQUIRY_THANKS }
+
+  // A double click or a resubmitted form returns the first reference instead of a duplicate.
+  const since = new Date(Date.now() - 86_400_000).toISOString()
+  const { data: recent, error: recentError } = await db.from('organization_inquiries').select('reference,service,message').eq('email', email!).gte('created_at', since).limit(20)
+  if (recentError) throw recentError
+  const dup = recent?.find((r) => r.service === service && r.message === message)
+  if (dup) return { reference: dup.reference as string, message: INQUIRY_THANKS }
+
+  const attribution = {
+    source_path: clean(PATH_RE, b.source_path), landing_path: clean(PATH_RE, b.landing_path), referrer_host: clean(HOST_RE, b.referrer_host),
+    ...Object.fromEntries(UTM_FIELDS.map((k) => [k, clean(UTM_RE, b[k])])),
+  } as Record<string, string | null>
+  const row = {
+    id: crypto.randomUUID(), reference, full_name: fullName, organization, email, job_title: jobTitle || null, phone: phone || null,
+    organization_type: orgType ?? null, service, request_type: requestType, participants: participants ?? null, timeline: timeline ?? null,
+    delivery_format: format ?? null, state: state ?? null, availability: availability || null, message, ...attribution,
+    status: 'new', ip_hash: ipHash, created_at: now(), updated_at: now(),
+  }
+  const { error } = await db.from('organization_inquiries').insert(row)
+  if (error) throw error
+
+  const line = (label: string, value: string | null | undefined) => (value ? `${label}: ${value}\n` : '')
+  const campaign = UTM_FIELDS.filter((k) => attribution[k]).map((k) => `${k}=${attribution[k]}`).join(' ')
+  background(sendMail({
+    to: CONTACT_INBOX, replyTo: email, fromName: ALERT_FROM_NAME, kind: 'organization_inquiry',
+    subject: `New inquiry from ${organization!.slice(0, 80)}: ${INQUIRY_LABELS[service!]}`,
+    text: `New organization inquiry ${reference}\n` + line('Request', INQUIRY_LABELS[requestType!]) + line('Service', INQUIRY_LABELS[service!]) + '\n' +
+      line('Name', fullName) + line('Title', jobTitle) + line('Organization', organization) + line('Organization type', label(orgType)) +
+      line('Email', email) + line('Phone', phone) + line('State', state) + line('Participants', label(participants)) + line('Timeline', label(timeline)) +
+      line('Delivery', label(format)) + line('Meeting availability', availability) + `\nMessage:\n${message}\n\n` +
+      line('Page', attribution.source_path) + line('Landing page', attribution.landing_path) + line('Referrer', attribution.referrer_host) +
+      line('Campaign', campaign) + line('Received', row.created_at),
+    html: inquiryAlert(BRAND, {
+      reference, receivedAt: row.created_at, serviceKey: service!, requestKey: requestType!,
+      fullName: fullName!, jobTitle, organization: organization!, organizationType: label(orgType), email: email!, phone, state,
+      participants: label(participants), timeline: label(timeline), delivery: label(format), availability, message: message!,
+      sourcePath: attribution.source_path, landingPath: attribution.landing_path, referrer: attribution.referrer_host, campaign,
+    }),
+  }))
+  return { reference, message: INQUIRY_THANKS }
+}
 
 // ---------- Bill of the Month ----------
 // Two separate activities: the free $50 drawing (contact details only) and an optional
@@ -519,6 +635,13 @@ Deno.serve(async (req) => {
   const url = new URL(req.url)
   // Path after /functions/v1/api (or /api when served directly).
   const path = url.pathname.replace(/^.*?\/api(?=\/|$)/, '') || '/'
+  // Images for HTML emails (public, cacheable, no personal data).
+  if (req.method === 'GET' && path.startsWith('/assets/')) {
+    const b64 = EMAIL_ASSETS[path.slice('/assets/'.length)]
+    if (!b64) return new Response('Not found', { status: 404 })
+    const type = path.endsWith('.jpg') ? 'image/jpeg' : 'image/png'
+    return new Response(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=604800' } })
+  }
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null
   try {
     const ipHash = ip ? await hmac(await secret('IP_HASH_SALT'), ip) : null
@@ -569,6 +692,11 @@ Deno.serve(async (req) => {
         const b = await body()
         await rateLimit(ipHash, 'write')
         return json(201, await contact(b, ipHash), headers)
+      }
+      case 'POST /v1/organizations/inquiries': {
+        const b = await body()
+        await rateLimit(ipHash, 'write')
+        return json(201, await organizationInquiry(b, ipHash), headers)
       }
       case 'POST /v1/community/questions': {
         const b = await body()

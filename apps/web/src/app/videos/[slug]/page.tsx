@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ForOrganizationsNote } from '@/components/organizations/for-organizations-note'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -132,6 +133,7 @@ export default async function VideoPage({ params }: PageProps<'/videos/[slug]'>)
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{more.map((m) => <VideoCard key={m.slug} v={m} />)}</div>
         </section>
       )}
+      <ForOrganizationsNote context="video" className="mt-14" />
     </div>
   )
 }

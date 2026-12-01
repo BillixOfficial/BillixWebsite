@@ -1,8 +1,8 @@
 # Billix API (Phase 1)
 
 FastAPI backend for the Billix consumer bill-education site: **The Billix Brief** newsletter
-(double opt-in), app/shop waitlists, contact form, and community question / video-idea
-submissions.
+(double opt-in), app/shop waitlists, contact form, organization (institutional) inquiries, and
+community question / video-idea submissions.
 
 Stack: Python 3.12 · FastAPI · SQLAlchemy 2 (typed `Mapped[...]`) · Alembic · Pydantic v2 +
 pydantic-settings · PostgreSQL via psycopg 3 (SQLite for tests).
@@ -22,9 +22,9 @@ app/
     errors.py             {"error": {"code","message","fields"?}} handlers
     logging.py            JSON log formatter
     validation.py         shared field types (email, state, category)
-  modules/<newsletter|waitlist|contact|community|health>/
+  modules/<newsletter|waitlist|contact|organizations|community|health>/
     models.py schemas.py service.py router.py
-alembic/                  migrations (0001 = initial schema)
+alembic/                  migrations (0001 = initial schema, 0002 = RLS, 0003 = organization inquiries)
 tests/                    pytest suite (SQLite in-memory)
 ```
 
@@ -128,11 +128,29 @@ nothing.
 | PUT | `/v1/newsletter/preferences?token=` | `{topics, state?}` | 200; 409 if unsubscribed |
 | POST | `/v1/waitlist` | `{email, list: "app"\|"shop", platform?: "ios"\|"android"\|"both", consent: true, website?}` | 202, idempotent per (email, list) |
 | POST | `/v1/contact` | `{name, email, topic: general\|press\|partnerships\|business\|support\|correction, message (10–5000), website?}` | 201 `{reference: "BLX-XXXXXXXX"}`; notifies `CONTACT_INBOX` |
+| POST | `/v1/organizations/inquiries` | `{full_name, organization, email, service, message (10–4000), request_type?, job_title?, phone?, organization_type?, participants?, timeline?, delivery_format?, state?, availability?, source_path?, landing_path?, referrer_host?, utm_source?, utm_medium?, utm_campaign?, utm_content?, utm_term?, website?}` | 201 `{reference: "BLX-XXXXXXXX"}`; notifies `CONTACT_INBOX`; same email + service + message within 24 h returns the first reference (nothing stored or sent) |
 | POST | `/v1/community/questions` | `{name?, email?, state?, category, question (10–2000), consent_to_publish, website?}` | 201 `{id, moderation_status:"pending"}` |
 | POST | `/v1/community/video-ideas` | `{name?, email?, category, idea (10–2000), website?}` | 201 `{id, moderation_status:"pending"}` |
 
 Categories: `electricity, heating-cooling, water-sewer, internet-phone, housing, insurance,
 transportation, home-services, banking-debt, healthcare-family, subscriptions, government-fees`.
+
+Organization inquiries (mirror of the Supabase Edge Function route of the same path):
+
+- `service`: `workshops, financial-readiness-pilot, curriculum-licensing, sponsored-programs,
+  utility-assistance, staff-training, partnership, other`
+- `request_type` (default `information`): `information, consultation, proposal, demonstration,
+  materials`
+- `organization_type`: `bank-credit-union, nonprofit, housing, workforce, government, utility,
+  education, corporate-sponsor, other`
+- `participants`: `under-25, 25-100, 100-500, 500-plus, unsure`;
+  `timeline`: `within-3-months, 3-6-months, 6-12-months, exploring`;
+  `delivery_format`: `virtual, in-person, hybrid, organization-led, unsure`
+- `full_name` (≤120), `organization` (≤160) and `job_title` (≤120) have runs of whitespace
+  collapsed to one space; `phone` (≤40) must match `^[0-9+().\-\s xX]{7,40}$`; `availability` ≤300.
+- `""` for any optional select or text field means "not provided".
+- Attribution fields (`source_path`, `landing_path`, `referrer_host`, `utm_*`) are set by the
+  site; a value that fails its pattern is stored as null instead of rejecting the request.
 
 Rate limits (per IP, 60 s sliding window): all form POSTs share a 5-request bucket;
 confirm/unsubscribe/preferences share a 20-request bucket. Exceeding returns 429

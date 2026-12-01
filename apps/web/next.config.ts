@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      // The relief-program software page moved under /organizations; keep old links and bookmarks working.
+      { source: "/business", destination: "/organizations/utility-assistance", permanent: true },
+      { source: "/for-organizations", destination: "/organizations", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

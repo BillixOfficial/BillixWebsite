@@ -1,16 +1,16 @@
 import type { ArticleSection } from './types'
 
 /**
- * Legal page structure. These are working drafts that describe what the site
- * actually does today. They must be reviewed by a qualified attorney before launch;
- * pages show a visible "draft" notice until `reviewed` is true.
+ * Legal page structure. Each page describes what the site actually does today;
+ * update the page (and its `updated` date) whenever that changes.
  */
 export interface LegalPage {
   slug: string
   title: string
   summary: string
   updated: string
-  reviewed: boolean
+  /** Kept for reference but left out of search and the sitemap, e.g. rules for an ended promotion. */
+  noindex?: boolean
   sections: ArticleSection[]
 }
 
@@ -22,15 +22,15 @@ export const legalPages: LegalPage[] = [
     slug: 'privacy',
     title: 'Privacy Policy',
     summary: 'What we collect, why, and the choices you have.',
-    updated: '2026-10-26',
-    reviewed: false,
+    updated: '2026-11-30',
     sections: [
       { id: 'collect', heading: 'What we collect', blocks: [
         { type: 'list', items: [
           '**Newsletter and waitlists:** your email address, the topics you choose, when and where you signed up, and a record of your consent.',
           '**Contact form:** your name, email, topic and message.',
+          '**Organization inquiries:** your name, organization, work email and message, the service you’re interested in, and any optional details you add (job title, phone number, organization type, state, participant estimate, timeline, delivery format and meeting times). We also record the page you came from and, if you arrived through a campaign link, its campaign parameters (such as utm_source) and the website that referred you. We use this to reply to you and to understand which outreach reaches organizations. Please don’t send personal information about the people you serve.',
           '**Community submissions:** your question or idea, the bill type, and optionally your state, first name and email.',
-          '**Bill of the Month:** your first name, state and email, where you heard about it (optional) and your permission choices. If you choose to send a bill for a breakdown, also the photo or PDF (with your personal details covered), its type and your note. We also count visits to the entry page by round and campaign link, using the same salted IP hash, with no cookies. Uploads are stored privately, used only to run the promotion, and deleted within 90 days after the round closes unless the entry wins. We may also ask, optionally, where you heard about the promotion. If you win, we also ask for the details needed to pay the company on your bill.',
+          '**Bill of the Month** (closed to new entries on November 30, 2026): your first name, state and email, where you heard about it (optional) and your permission choices. If you choose to send a bill for a breakdown, also the photo or PDF (with your personal details covered), its type and your note. We also count visits to the entry page by round and campaign link, using the same salted IP hash, with no cookies. Uploads are stored privately, used only to run the promotion, and deleted within 90 days after the round closes unless the entry wins. We may also ask, optionally, where you heard about the promotion. If you win, we also ask for the details needed to pay the company on your bill.',
           '**Shop orders:** your name, email, shipping address (for physical items) and what you bought. Payments are handled by Stripe; Billix never sees or stores your full card number.',
           '**Security data:** a one-way, salted hash of your IP address, used to prevent spam and abuse. We don’t store the IP address itself.',
         ] },
@@ -42,9 +42,10 @@ export const legalPages: LegalPage[] = [
       ] },
       { id: 'cookies', heading: 'Cookies and tracking', blocks: [
         p('The site currently sets no advertising or analytics cookies. If that changes, we’ll update this policy and the [cookie settings](/legal/cookies) page first, and ask for consent where required. Published videos are embedded using YouTube’s privacy-enhanced mode.'),
+        p('During each visit, your browser keeps the first page you landed on, the website that referred you (if any), the previous page you viewed on this site and any campaign parameters (such as utm_source) in session storage until you close the tab. They are sent to Billix only if you submit the organization inquiry form. The site also counts a few page events, such as opening a program page or downloading a resource, in your browser only; nothing about these events is sent to Billix or anyone else, and they never include your name, email or message.'),
       ] },
       { id: 'sharing', heading: 'Service providers', blocks: [
-        p('We use hosting, database and email-delivery providers to run Billix. Shop payments are processed by Stripe under its own privacy policy. Providers process data only on our instructions. This section will list them all by name before launch.'),
+        p('We use Vercel to host the website, Supabase for our database and form processing, and Resend to deliver email. Shop payments are processed by Stripe under its own privacy policy. Providers process data only on our instructions.'),
       ] },
       { id: 'choices', heading: 'Your choices', blocks: [
         p('Unsubscribe or change topics from any newsletter email. To access, correct or delete your information, email [info@billixapp.com](mailto:info@billixapp.com). Billix is not intended for children under 13 and doesn’t knowingly collect their information.'),
@@ -57,7 +58,6 @@ export const legalPages: LegalPage[] = [
     title: 'Terms of Use',
     summary: 'The rules for using the Billix website.',
     updated: U,
-    reviewed: false,
     sections: [
       { id: 'education', heading: 'Educational information only', blocks: [p('Billix provides general educational information about household bills. It is not financial, legal, tax, insurance or medical advice. Rates, rules and programs vary by provider and location and change over time. Check important decisions with your provider or a qualified professional.')] },
       { id: 'calculators', heading: 'Calculators', blocks: [p('Calculator results are estimates based on the numbers you enter and the assumptions shown on each tool. Actual bills may differ.')] },
@@ -70,10 +70,9 @@ export const legalPages: LegalPage[] = [
     slug: 'cookies',
     title: 'Cookie Settings',
     summary: 'Which cookies Billix uses and how to control them.',
-    updated: U,
-    reviewed: false,
+    updated: '2026-11-30',
     sections: [
-      { id: 'now', heading: 'Cookies we use today', blocks: [p('None for advertising or analytics. The site works without cookies. Your browser may store small preferences locally (for example, what you typed into a form you haven’t sent yet).')] },
+      { id: 'now', heading: 'Cookies we use today', blocks: [p('None for advertising or analytics. The site works without cookies. Your browser may store small preferences locally (for example, what you typed into a form you haven’t sent yet).'), p('During each visit, your browser keeps the first page you landed on, the referring website (if any), the previous page you viewed here and any campaign parameters (such as utm_source) in session storage (not a cookie) until you close the tab. They are sent to Billix only with an organization inquiry you choose to submit. See the [privacy policy](/legal/privacy#cookies).')] },
       { id: 'later', heading: 'If that changes', blocks: [p('Before adding analytics or other optional cookies, we’ll add a consent control to this page so you can turn them on or off, and update the [privacy policy](/legal/privacy).')] },
     ],
   },
@@ -82,7 +81,6 @@ export const legalPages: LegalPage[] = [
     title: 'Affiliate Disclosure',
     summary: 'How Billix is paid, and how that’s labeled.',
     updated: U,
-    reviewed: false,
     sections: [
       { id: 'now', heading: 'Today', blocks: [p('Billix has no affiliate links or sponsorships. No company pays us to appear in our guides, videos or tools.')] },
       { id: 'future', heading: 'In the future', blocks: [p('If we ever earn a commission or sponsorship, the link or content will be clearly labeled where it appears, it won’t change what we say about a product or provider, and this page will list the relationship.')] },
@@ -93,7 +91,6 @@ export const legalPages: LegalPage[] = [
     title: 'Accessibility',
     summary: 'Our commitment to an accessible Billix.',
     updated: U,
-    reviewed: false,
     sections: [
       { id: 'goal', heading: 'Our goal', blocks: [p('We aim to meet WCAG 2.2 Level AA. The site supports keyboard navigation, screen readers, reduced motion, and text that scales with your browser settings. Videos will include captions and transcripts.')] },
       { id: 'feedback', heading: 'Tell us about barriers', blocks: [p('If something is hard to use, [contact us](/contact?topic=support) and describe the page and the problem. We’ll respond within two business days.')] },
@@ -104,7 +101,6 @@ export const legalPages: LegalPage[] = [
     title: 'Shipping Policy',
     summary: 'Shipping details for physical products.',
     updated: '2026-10-26',
-    reviewed: false,
     sections: [
       { id: 'made-to-order', heading: 'Made to order', blocks: [p('Billix clothing, mugs and totes are made to order. We place each production run once orders come in, so physical items usually ship about 4 to 6 weeks after you order. The product page and checkout show this before you pay.')] },
       { id: 'where', heading: 'Where we ship', blocks: [p('We ship to addresses in the United States only.')] },
@@ -118,7 +114,6 @@ export const legalPages: LegalPage[] = [
     title: 'Returns & Refunds',
     summary: 'All sales are final.',
     updated: '2026-10-26',
-    reviewed: false,
     sections: [
       { id: 'final', heading: 'All sales are final', blocks: [p('We don’t accept returns or exchanges, and we don’t give refunds for a change of mind, on any item: ebooks, clothing, mugs and totes. Please check sizes, colors and options before you order.')] },
       { id: 'damaged', heading: 'Damaged or wrong items', blocks: [p('If something arrives damaged or isn’t what you ordered, [contact us](/contact?topic=support) within 30 days of delivery with a photo and we’ll send a replacement at no cost to you.')] },
@@ -131,7 +126,6 @@ export const legalPages: LegalPage[] = [
     title: 'Digital Product Terms',
     summary: 'Terms for ebooks and downloads.',
     updated: '2026-10-26',
-    reviewed: false,
     sections: [
       { id: 'delivery', heading: 'How you get your ebook', blocks: [p('After checkout you can download the PDF straight from your order page. We also email you the download link. The link keeps working, so you can download the book again later.')] },
       { id: 'license', heading: 'What you can do with it', blocks: [p('Your purchase is for you and your household. You can print it, keep copies on your own devices and share it with people you live with. Please don’t post it online, resell it or share the file outside your household.')] },
@@ -142,10 +136,14 @@ export const legalPages: LegalPage[] = [
   {
     slug: 'bill-of-the-month-rules',
     title: 'Bill of the Month: Official Rules',
-    summary: 'The rules for the Billix Bill of the Month promotion.',
-    updated: U,
-    reviewed: false,
+    summary: 'The rules for the Billix Bill of the Month promotion, which closed to new entries on November 30, 2026.',
+    updated: '2026-11-30',
+    noindex: true,
     sections: [
+      { id: 'ended', heading: 'This promotion has ended', blocks: [
+        p('Bill of the Month closed to new entries on November 30, 2026, and will not run again. No entries are accepted after that date.'),
+        p('The rules below stay here for reference. They are the rules that applied to entries received while the promotion was open. Questions about an entry: [info@billixapp.com](mailto:info@billixapp.com).'),
+      ] },
       { id: 'no-purchase', heading: 'No purchase necessary', blocks: [
         p('**NO PURCHASE, PAYMENT OR SUBSCRIPTION IS NECESSARY TO ENTER OR WIN.** A purchase, subscription, follow, like or comment does not improve your chances of winning. Void where prohibited.'),
       ] },

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ForOrganizationsNote } from '@/components/organizations/for-organizations-note'
 import Link from 'next/link'
 import { ElectricityCalculator } from '@/components/calculators/electricity-calculator'
 import { AliceFace, AliceNote } from '@/components/brand/alice'
@@ -50,6 +51,7 @@ export default function ElectricityCostPage() {
             { title: 'Electricity explained: Factors affecting electricity prices', publisher: 'U.S. Energy Information Administration', url: 'https://www.eia.gov/energyexplained/electricity/prices-and-factors-affecting-prices.php', accessed: '2026-10-13' },
           ]}
         />
+        <ForOrganizationsNote context="calculator" className="mt-10" />
       </Section>
     </>
   )

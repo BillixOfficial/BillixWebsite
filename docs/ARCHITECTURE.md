@@ -76,7 +76,8 @@ Editorial content is typed TypeScript data in `apps/web/src/content` (categories
 /social                         Social hub
 /community   /community/guidelines   Ask a question, suggest a video
 /newsletter  (+ /confirm /unsubscribe /preferences)
-/about /mission /meet-alice /contact /press /work-with-us /partnerships /careers /business /editorial-standards /help
+/about /mission /meet-alice /contact /press /work-with-us /partnerships /careers /editorial-standards /help
+/organizations/*                Institutional pages and inquiry form (see ORGANIZATIONS.md); /business redirects here
 /legal/[privacy|terms|cookies|affiliate-disclosure|accessibility|shipping|returns|digital-product-terms]
 Future: /dashboard/*, /bills/*, /analyzer, /academy/*, /admin/*
 ```

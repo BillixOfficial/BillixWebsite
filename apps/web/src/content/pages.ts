@@ -3,7 +3,7 @@ import type { AliceMood } from '@/components/brand/alice'
 
 /**
  * Company and help pages rendered by app/[page]. Nothing here may invent people,
- * partners, customers, awards or numbers: Billix is a new company and says so.
+ * partners, customers, awards or numbers: Billix never overstates its history, clients or results.
  */
 export interface InfoPage {
   slug: string
@@ -18,40 +18,17 @@ export interface InfoPage {
 
 export const infoPages: InfoPage[] = [
   {
-    slug: 'about',
-    eyebrow: 'About Billix',
-    title: 'We explain the bills every home pays',
-    lede: 'Billix is building an educational platform to make household bills easier to understand: what you pay, why it changes, and what options you have.',
-    description: 'Billix is an educational platform that makes household bills easier to understand.',
-    mood: 'explaining',
-    sections: [
-      { id: 'why', heading: 'Why Billix exists', blocks: [
-        { type: 'p', text: 'Most people pay a dozen or more recurring bills, and very few of them come with a clear explanation. Electric bills split supply from delivery. Water bills add sewer and stormwater. Mortgage payments change when escrow is recalculated. Insurance renews at a new price. It adds up to a lot of money that’s hard to understand.' },
-        { type: 'p', text: 'Billix exists to close that gap with plain-English guides, honest calculators and short videos narrated by Alice, our recurring explainer.' },
-      ] },
-      { id: 'what', heading: 'What we do', blocks: [
-        { type: 'list', items: [
-          '**Learn:** guides to [12 bill categories](/categories), a [glossary](/glossary) and dated [bill updates](/updates).',
-          '**Watch:** [videos with Alice](/videos) that read real bill layouts line by line.',
-          '**Calculate:** [free tools](/tools) that show their formulas and assumptions.',
-          '**Coming next:** bill tracking, reminders, the Billix app and Ask Alice. See the [app page](/app).',
-        ] },
-      ] },
-      { id: 'how', heading: 'How we work', blocks: [
-        { type: 'p', text: 'We’re education first. We cite primary sources, show dates and where information applies, and don’t invent rates, rebates or savings. Read our [editorial standards](/editorial-standards).' },
-        { type: 'p', text: 'Billix is an early-stage company. We’re building in public and will update this page as we grow.' },
-      ] },
-    ],
-    cta: { label: 'Meet Alice', href: '/meet-alice' },
-  },
-  {
     slug: 'mission',
     eyebrow: 'Our mission',
-    title: 'Understand your bills. Keep more of your money.',
-    lede: 'Help homeowners, renters and everyday consumers understand the bills they pay, why costs change, how charges are calculated, and what options they have.',
-    description: 'The Billix mission: make household bills understandable for everyone.',
+    title: 'Practical education. Informed decisions. Stronger households.',
+    lede: 'Billix helps individuals, families and organizations better understand, manage and afford the essential costs of everyday living through practical financial education and technology.',
+    description: 'The Billix mission: help households and the organizations that serve them understand, manage and afford the essential costs of everyday living.',
     mood: 'relieved',
     sections: [
+      { id: 'mission', heading: 'Our mission', blocks: [
+        { type: 'p', text: 'Billix helps individuals, families and organizations better understand, manage and afford the essential costs of everyday living through practical financial education and technology.' },
+        { type: 'p', text: 'For organizations, that means helping them deliver practical household financial education, improve access to affordability resources and support stronger household financial outcomes. See [programs for organizations](/organizations).' },
+      ] },
       { id: 'principles', heading: 'What we believe', blocks: [
         { type: 'list', items: [
           '**Understanding comes first.** A bill you understand is a bill you can question, plan for and compare.',
@@ -60,11 +37,15 @@ export const infoPages: InfoPage[] = [
           '**Education, not pressure.** We explain options; we don’t push products or providers.',
         ] },
       ] },
-      { id: 'order', heading: 'Our priorities, in order', blocks: [
-        { type: 'list', ordered: true, items: ['An educational platform first.', 'A useful consumer technology product second.', 'A sustainable business built on audience trust.'] },
+      { id: 'how', heading: 'How we pursue it', blocks: [
+        { type: 'list', items: [
+          '**Free public education:** guides, calculators and videos anyone can use, with no sign-up.',
+          '**Programs for organizations:** workshops, the Household Financial Readiness Pilot, curriculum licensing and sponsored community programs.',
+          '**Technology:** tools that support household affordability programs, labeled honestly by what is available today.',
+        ] },
       ] },
     ],
-    cta: { label: 'Explore your bills', href: '/categories' },
+    cta: { label: 'About Billix', href: '/about' },
   },
   {
     slug: 'editorial-standards',
@@ -119,7 +100,7 @@ export const infoPages: InfoPage[] = [
         { type: 'p', text: 'Please don’t alter the logo or Alice’s artwork. Brand colors: cream #f4ead0, teal #2c7a72, deep teal #163f3b, gold #e3a63c, plum #8a6ba0, cash green #7fa06f.' },
       ] },
       { id: 'boiler', heading: 'About Billix (boilerplate)', blocks: [
-        { type: 'p', text: 'Billix is an educational platform that helps homeowners and renters understand the bills they pay: why costs change, how charges are calculated and what options are available. Its guides, calculators and videos, narrated by the character Alice, cite primary sources and are free to use.' },
+        { type: 'p', text: 'Billix LLC is a privately owned, founder-led household financial education and utility affordability company based in Michigan, established in July 2024. It helps individuals, families and organizations understand, manage and afford the essential costs of everyday living. Its free guides and calculators cite primary sources, and its videos are narrated by the illustrated character Alice. Its programs are designed for banks, credit unions, nonprofits, housing and workforce organizations, schools and public agencies.' },
       ] },
     ],
   },
@@ -132,11 +113,12 @@ export const infoPages: InfoPage[] = [
     sections: [
       { id: 'ways', heading: 'Ways to collaborate', blocks: [
         { type: 'list', items: [
+          '**Organizations:** bring Billix [workshops, the readiness pilot or licensed curriculum](/organizations/programs) to the people you serve, or [sponsor a community program](/organizations/sponsored-programs).',
           '**Educators and nonprofits:** use and share our guides; ask about adapting them for your audience.',
           '**Subject experts:** help us review guides in your field.',
           '**Creators:** collaborate on explainers.',
         ] },
-        { type: 'p', text: '[Get in touch](/contact?topic=partnerships) and tell us what you have in mind.' },
+        { type: 'p', text: 'Organizations can [contact our team](/organizations/contact). For anything else, [get in touch](/contact?topic=partnerships) and tell us what you have in mind.' },
       ] },
     ],
   },
@@ -153,7 +135,7 @@ export const infoPages: InfoPage[] = [
           'Any sponsored or affiliate content is clearly labeled.',
           'We don’t share personal information with partners without permission.',
         ] },
-        { type: 'p', text: 'Billix doesn’t have partners to announce yet. To start a conversation, [contact us](/contact?topic=partnerships).' },
+        { type: 'p', text: 'Billix lists a partnership here only after both organizations approve the announcement. Organizations interested in programs, curriculum or sponsorship can see [how we work with organizations](/organizations) or [contact our team](/organizations/contact?service=partnership).' },
       ] },
     ],
   },
@@ -161,7 +143,7 @@ export const infoPages: InfoPage[] = [
     slug: 'careers',
     eyebrow: 'Careers',
     title: 'Careers at Billix',
-    lede: 'We’re a small, early team. There are no open roles right now.',
+    lede: 'There are no open roles right now.',
     description: 'Careers at Billix.',
     sections: [
       { id: 'future', heading: 'Future roles', blocks: [
