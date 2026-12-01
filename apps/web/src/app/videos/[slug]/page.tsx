@@ -3,22 +3,24 @@ import { ForOrganizationsNote } from '@/components/organizations/for-organizatio
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getArticle, getToolsBySlugs, getVideo, getVideos } from '@/lib/content'
+import { allVideos, getArticle, getToolsBySlugs } from '@/lib/content'
 import { categoryMeta } from '@/content/category-index'
 import { SourceList } from '@/components/content/rich-text'
 import { ArticleCard, ToolCard, VideoCard } from '@/components/content/cards'
 import { ShareTools } from '@/components/content/share-tools'
+
+const findVideo = (slug: string) => allVideos().find((v) => v.slug === slug)
 import { ComingSoonBadge, MetaLine } from '@/components/ui/primitives'
 import { NewsletterForm } from '@/components/forms/newsletter-form'
 import { siteUrl } from '@/config/site'
 
 export function generateStaticParams() {
-  return getVideos().map((v) => ({ slug: v.slug }))
+  return allVideos().map((v) => ({ slug: v.slug }))
 }
 
 export async function generateMetadata({ params }: PageProps<'/videos/[slug]'>): Promise<Metadata> {
   const { slug } = await params
-  const v = getVideo(slug)
+  const v = findVideo(slug)
   if (!v) return {}
   return { title: v.title, description: v.description, alternates: { canonical: `/videos/${v.slug}` }, openGraph: { images: [v.thumbnail] } }
 }
@@ -31,11 +33,11 @@ const isoDuration = (d: string) => {
 
 export default async function VideoPage({ params }: PageProps<'/videos/[slug]'>) {
   const { slug } = await params
-  const v = getVideo(slug)
+  const v = findVideo(slug)
   if (!v) notFound()
   const articles = (v.relatedArticles ?? []).map(getArticle).filter((a) => a !== undefined)
   const tools = getToolsBySlugs(v.relatedTools ?? [])
-  const more = getVideos().filter((x) => x.slug !== v.slug && (x.category === v.category || x.kind === v.kind)).slice(0, 3)
+  const more = allVideos().filter((x) => x.slug !== v.slug && (x.category === v.category || x.kind === v.kind)).slice(0, 3)
   const isShort = v.kind === 'short'
   const jsonLd = v.youtubeId && v.uploadedAt && {
     '@context': 'https://schema.org',

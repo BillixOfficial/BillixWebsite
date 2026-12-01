@@ -20,7 +20,7 @@ export default function OrganizationsPage() {
     { n: inv.stateGuides, label: 'state and D.C. utility-bill guides', href: '/states' },
     { n: inv.glossaryTerms, label: 'billing terms in the glossary', href: '/glossary' },
     { n: inv.publishedVideos, label: 'explainer videos published', href: '/videos' },
-  ]
+  ].filter((a) => a.n > 0)
   return (
     <>
       <TrackView events={['organization_page_view']} />

@@ -59,6 +59,12 @@ export const appStores = {
 
 /** Feature flags. Flip to true only when the feature is genuinely live. */
 export const features = {
+  /**
+   * The video library, video pages and video sections. Off while the videos are being
+   * redone: /videos redirects to /learn and the lookups in src/lib/content.ts return
+   * nothing. Set to true to bring everything back.
+   */
+  videos: false,
   accounts: false,
   askAlice: false,
   appLaunched: !!(appStores.ios || appStores.android),

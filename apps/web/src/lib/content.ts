@@ -7,6 +7,7 @@ import { articles as guideArticles } from '@/content/articles'
 import { updates } from '@/content/updates'
 import { glossary } from '@/content/glossary'
 import { videos } from '@/content/videos'
+import { features } from '@/config/site'
 import { tools } from '@/content/tools'
 import { products } from '@/content/products'
 import type { Article, ArticleBlock, CategorySlug, ToolSlug } from '@/content/types'
@@ -26,9 +27,12 @@ export const getArticlesByCategory = (slug: CategorySlug) => getAllArticles().fi
 export const getGlossary = () => [...glossary].sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }))
 export const getTerm = (slug: string) => glossary.find((t) => t.slug === slug)
 
-export const getVideos = () => videos
-export const getVideo = (slug: string) => videos.find((v) => v.slug === slug)
-export const getVideosByCategory = (slug: CategorySlug) => videos.filter((v) => v.category === slug)
+/** Every video, whether or not videos are shown (for the video routes and content checks). */
+export const allVideos = () => videos
+/** Videos to show on the site: none while `features.videos` is off. */
+export const getVideos = () => (features.videos ? videos : [])
+export const getVideo = (slug: string) => getVideos().find((v) => v.slug === slug)
+export const getVideosByCategory = (slug: CategorySlug) => getVideos().filter((v) => v.category === slug)
 
 export const getTools = () => tools
 export const getToolsBySlugs = (slugs: ToolSlug[]) =>

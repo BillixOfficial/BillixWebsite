@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { features } from "./src/config/site";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -34,6 +35,12 @@ const nextConfig: NextConfig = {
       // The relief-program software page moved under /organizations; keep old links and bookmarks working.
       { source: "/business", destination: "/organizations/utility-assistance", permanent: true },
       { source: "/for-organizations", destination: "/organizations", permanent: true },
+      // Videos are hidden while they're redone (features.videos). Temporary, so search
+      // engines keep the old pages; thumbnails (files with a dot) still load.
+      ...(features.videos ? [] : [
+        { source: "/videos", destination: "/learn", permanent: false },
+        { source: "/videos/:slug([^.]+)", destination: "/learn", permanent: false },
+      ]),
     ];
   },
   async headers() {

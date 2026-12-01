@@ -1,3 +1,4 @@
+import { features } from '@/config/site'
 import Link from 'next/link'
 import { pageMetadata, serviceJsonLd } from '@/lib/seo'
 import { engagementSteps, workshopFormat, workshopTopics } from '@/content/organizations'
@@ -77,7 +78,7 @@ export default function WorkshopsPage() {
                 <div>
                   <p className="text-sm font-bold text-teal-deep">Built from</p>
                   <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem]">
-                    {t.builtFrom.map((b) => (
+                    {t.builtFrom.filter((b) => features.videos || !b.href.startsWith('/videos')).map((b) => (
                       <li key={b.href}>
                         <Link href={b.href} className="text-teal-ink underline decoration-gold decoration-2 underline-offset-4 hover:decoration-4">{b.label}</Link>
                       </li>

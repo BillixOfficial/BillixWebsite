@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getVideos } from '@/lib/content'
+import { allVideos } from '@/lib/content'
 import { categoryIndex } from '@/content/category-index'
 import { ChannelUploadCard, VideoCard } from '@/components/content/cards'
 import { getChannelUploads } from '@/lib/youtube'
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 export default async function VideosPage() {
-  const videos = getVideos()
+  const videos = allVideos()
   const onSite = new Set(videos.map((v) => v.youtubeId))
   const newUploads = (await getChannelUploads()).filter((u) => !onSite.has(u.id))
   const youtube = activeSocialLinks.find((s) => s.platform === 'youtube')

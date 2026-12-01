@@ -1,3 +1,4 @@
+import { features } from '@/config/site'
 import Link from 'next/link'
 import { Download } from 'lucide-react'
 import { pageMetadata } from '@/lib/seo'
@@ -15,7 +16,7 @@ const publicEducation = [
   { label: 'Household bill guides', href: '/categories', body: '12 categories, from electricity to government fees.' },
   { label: 'State utility-bill guides', href: '/states', body: 'Every state and D.C., with assistance resources.' },
   { label: 'Billing glossary', href: '/glossary', body: 'Plain definitions of the terms on real bills.' },
-  { label: 'Explainer videos', href: '/videos', body: 'Short videos that explain common bills and charges.' },
+  ...(features.videos ? [{ label: 'Explainer videos', href: '/videos', body: 'Short videos that explain common bills and charges.' }] : []),
   { label: 'Calculators', href: '/tools', body: 'Electricity cost and plan comparison tools.' },
   { label: 'Editorial standards', href: '/editorial-standards', body: 'How we source, date and correct our content.' },
 ]
