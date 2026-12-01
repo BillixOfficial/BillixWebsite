@@ -1,3 +1,5 @@
+import { features } from './site'
+
 export interface NavLink {
   label: string
   href: string
@@ -20,7 +22,7 @@ export const primaryNav: NavItem[] = [
     children: [
       { label: 'Household Bill Guides', href: '/categories', description: 'Twelve bill categories, explained.' },
       { label: 'Articles & Guides', href: '/learn', description: 'Plain-English explainers, with sources.' },
-      { label: 'Videos with Alice', href: '/videos', description: 'Long videos and Shorts.' },
+      ...(features.videos ? [{ label: 'Videos with Alice', href: '/videos', description: 'Long videos and Shorts.' }] : []),
       { label: 'Bill Updates', href: '/updates', description: 'Dated changes to rates and fees.' },
       { label: 'Bills by State', href: '/states', description: 'Resources for all 50 states and D.C.' },
       { label: 'Glossary', href: '/glossary', description: 'Billing terms, A to Z.' },
@@ -92,7 +94,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
       { label: 'Household Bills', href: '/categories' },
       { label: 'Calculators', href: '/tools' },
       { label: 'Educational Resources', href: '/learn' },
-      { label: 'Videos', href: '/videos' },
+      ...(features.videos ? [{ label: 'Videos', href: '/videos' }] : []),
       { label: 'State Resources', href: '/states' },
       { label: 'Glossary', href: '/glossary' },
       { label: 'Ask About a Bill', href: '/community#ask' },

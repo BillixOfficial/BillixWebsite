@@ -22,12 +22,14 @@ export default function SocialPage() {
       <Section>
         <SocialCards />
       </Section>
-      <Section tone="paper">
-        <SectionHeading title="From the Billix channel" action={<ButtonLink href="/videos" variant="ghost" arrow>Video library</ButtonLink>} />
-        <div className="mt-8 grid gap-5 md:grid-cols-3">{latest.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
-        <SectionHeading className="mt-14" title="One-minute explainers" />
-        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">{shorts.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
-      </Section>
+      {latest.length > 0 && (
+        <Section tone="paper">
+          <SectionHeading title="From the Billix channel" action={<ButtonLink href="/videos" variant="ghost" arrow>Video library</ButtonLink>} />
+          <div className="mt-8 grid gap-5 md:grid-cols-3">{latest.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
+          <SectionHeading className="mt-14" title="One-minute explainers" />
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">{shorts.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
+        </Section>
+      )}
       <Section>
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="rounded-[var(--radius-card)] border border-line bg-paper p-6">

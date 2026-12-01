@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { features } from '../../src/config/site'
 
 // The API is mocked so these tests cover the website alone; apps/api has its own tests.
 const API = 'http://localhost:8000'
@@ -29,9 +30,10 @@ test('search finds glossary terms and articles', async ({ page }) => {
   await expect(page.getByRole('link', { name: /escrow/i }).first()).toBeVisible()
 })
 
-test('every category page renders all 13 sections', async ({ page }) => {
+test('every category page renders all of its sections', async ({ page }) => {
   await page.goto('/categories/water-sewer')
-  for (const id of ['overview', 'how-it-works', 'charges', 'why-costs-rise', 'read-your-bill', 'review', 'tools', 'compare', 'videos', 'articles', 'faq', 'by-state', 'shop']) {
+  const ids = ['overview', 'how-it-works', 'charges', 'why-costs-rise', 'read-your-bill', 'review', 'tools', 'compare', 'videos', 'articles', 'faq', 'by-state', 'shop']
+  for (const id of ids.filter((x) => x !== 'videos' || features.videos)) {
     await expect(page.locator(`section#${id}`)).toHaveCount(1)
   }
   await expect(page.getByRole('heading', { name: 'Sources', exact: true })).toBeVisible()
@@ -95,4 +97,16 @@ test('mobile menu opens full screen and navigates', async ({ page, isMobile }) =
   await menu.getByRole('link', { name: 'Financial Readiness Pilot' }).click()
   await expect(page).toHaveURL(/\/organizations\/financial-readiness$/)
   await expect(menu).toHaveCount(0)
+})
+
+test('videos are hidden while they are redone', async ({ page }) => {
+  test.skip(features.videos, 'Videos are switched on')
+  await page.goto('/videos/electric-bill-line-by-line')
+  await expect(page).toHaveURL(/\/learn$/)
+  await page.goto('/')
+  await expect(page.locator('section[aria-labelledby="videos"]')).toHaveCount(0)
+  await expect(page.locator('a[href^="/videos"]')).toHaveCount(0)
+  await page.goto('/categories/water-sewer')
+  await expect(page.locator('section#videos')).toHaveCount(0)
+  await expect(page.locator('a[href^="/videos"]')).toHaveCount(0)
 })

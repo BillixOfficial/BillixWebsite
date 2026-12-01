@@ -3,7 +3,7 @@
  * looks valid, every internal link resolves, and nothing is falsely "available".
  */
 import { describe, expect, it } from 'vitest'
-import { getAllArticles, getCategories, getGlossary, getVideos, getTools } from '@/lib/content'
+import { getAllArticles, getCategories, getGlossary, allVideos, getTools } from '@/lib/content'
 import { tokenize } from '@/lib/inline'
 import { products } from '@/content/products'
 import { states } from '@/content/states'
@@ -32,7 +32,7 @@ const staticRoutes = new Set(['/', '/categories', '/learn', '/videos', '/updates
 const dynamicRoutes = new Set([
   ...getCategories().map((c) => `/categories/${c.slug}`),
   ...getAllArticles().map((a) => `/learn/${a.slug}`),
-  ...getVideos().map((v) => `/videos/${v.slug}`),
+  ...allVideos().map((v) => `/videos/${v.slug}`),
   ...states.map((s) => `/states/${s.slug}`),
   ...infoPages.map((p) => `/${p.slug}`),
   ...legalPages.map((p) => `/legal/${p.slug}`),
@@ -91,7 +91,7 @@ describe('content integrity', () => {
       const p = [...checkStrings(a.slug, strings, a.sources), ...checkSources(a.slug, a.sources)]
       if (!/^\d{4}-\d{2}-\d{2}$/.test(a.publishedAt)) p.push(`${a.slug}: bad publishedAt`)
       if (!a.geography.label) p.push(`${a.slug}: missing geography`)
-      if (a.relatedVideo && !getVideos().some((v) => v.slug === a.relatedVideo)) p.push(`${a.slug}: unknown video ${a.relatedVideo}`)
+      if (a.relatedVideo && !allVideos().some((v) => v.slug === a.relatedVideo)) p.push(`${a.slug}: unknown video ${a.relatedVideo}`)
       return p
     })
     expect(problems).toEqual([])
@@ -136,7 +136,7 @@ describe('content integrity', () => {
 
   it('contains no emoji', () => {
     const emoji = /\p{Extended_Pictographic}/u
-    const offenders = [...allStrings(getCategories()), ...allStrings(getAllArticles()), ...allStrings(getGlossary()), ...allStrings(getVideos()), ...allStrings(states.map((s) => s.guide))].filter((s) => emoji.test(s))
+    const offenders = [...allStrings(getCategories()), ...allStrings(getAllArticles()), ...allStrings(getGlossary()), ...allStrings(allVideos()), ...allStrings(states.map((s) => s.guide))].filter((s) => emoji.test(s))
     expect(offenders).toEqual([])
   })
 

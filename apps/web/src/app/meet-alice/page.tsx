@@ -22,7 +22,7 @@ export default function MeetAlicePage() {
             <h1 className="text-[clamp(3rem,7vw,5.4rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-teal-deep">Hi, I&rsquo;m Alice.</h1>
             <p className="mt-6 text-xl leading-relaxed text-muted">I&rsquo;m the narrator of Billix. I sit down with the bills nobody explains, read them line by line, and tell you what each charge means, why it changes, and what you can check.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/videos" arrow>Watch my videos</ButtonLink>
+              {videos.length > 0 && <ButtonLink href="/videos" arrow>Watch my videos</ButtonLink>}
               <ButtonLink href="/ask-alice" variant="ghost">About Ask Alice</ButtonLink>
             </div>
           </div>
@@ -45,9 +45,13 @@ export default function MeetAlicePage() {
         <div className="mt-10"><AliceMoods /></div>
       </Section>
       <Section tone="paper">
-        <h2 className="text-3xl font-extrabold text-teal-deep">Watch Alice explain</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">{videos.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
-        <p className="mt-8 text-muted">You can also find Alice on a mug, a tee and a tote in the <Link href="/shop" className="font-semibold text-teal-ink underline">Billix shop</Link>.</p>
+        {videos.length > 0 && (
+          <>
+            <h2 className="text-3xl font-extrabold text-teal-deep">Watch Alice explain</h2>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">{videos.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
+          </>
+        )}
+        <p className={videos.length > 0 ? 'mt-8 text-muted' : 'text-muted'}>You can also find Alice on a mug, a tee and a tote in the <Link href="/shop" className="font-semibold text-teal-ink underline">Billix shop</Link>.</p>
       </Section>
     </>
   )

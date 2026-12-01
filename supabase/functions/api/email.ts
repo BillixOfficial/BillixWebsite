@@ -260,7 +260,7 @@ export function newsletterWelcome(b: Brand, d: { email: string; manageUrl: strin
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-bottom:1px solid ${C.line};margin:0 0 24px;">` +
     start(`${b.site}/categories`, 'Bill guides', 'What’s on 12 common household bills, and how to read each one.') +
     start(`${b.site}/tools`, 'Bill calculators', 'Work out what a rate change or an appliance really costs you.') +
-    start(`${b.site}/videos`, 'Videos', 'Short breakdowns, on YouTube and on the site.') +
+    start(`${b.site}/states`, 'Bills by state', 'Your state’s utility regulator, shutoff rules and where to get help.') +
     `</table>` +
     p('Got a bill that doesn&rsquo;t add up? Reply to this email and tell us about it. Every reply gets read.') +
     signoff(b, 'Talk soon,')

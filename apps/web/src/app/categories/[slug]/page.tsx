@@ -7,6 +7,7 @@ import { Inline, SourceList } from '@/components/content/rich-text'
 import { ArticleCard, ProductCard, ToolCard, VideoCard } from '@/components/content/cards'
 import { AliceFace, AliceNote, categoryMood } from '@/components/brand/alice'
 import { ButtonLink, EmptyState, MetaLine, formatDate } from '@/components/ui/primitives'
+import { features } from '@/config/site'
 
 export function generateStaticParams() {
   return getCategories().map((c) => ({ slug: c.slug }))
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<'/categories/[slug]
   return { title: `${c.name} Bills Explained`, description: toPlainText(c.tagline), alternates: { canonical: `/categories/${c.slug}` } }
 }
 
-const toc = [
+const allSections = [
   ['overview', 'Overview'],
   ['how-it-works', 'How the bill works'],
   ['charges', 'Common charges'],
@@ -34,6 +35,9 @@ const toc = [
   ['by-state', 'By state'],
   ['shop', 'Related products'],
 ] as const
+// Videos are left out while features.videos is off; section numbers follow this list.
+const toc = allSections.filter(([id]) => id !== 'videos' || features.videos)
+const num = (id: (typeof allSections)[number][0]) => toc.findIndex(([k]) => k === id) + 1
 
 function H2({ id, n, children }: { id: string; n: number; children: React.ReactNode }) {
   return (
@@ -185,17 +189,19 @@ export default async function CategoryPage({ params }: PageProps<'/categories/[s
             <p className="mt-4 text-sm text-muted">We don&rsquo;t publish provider prices we can&rsquo;t verify. <Link href="/compare" className="font-semibold text-teal-ink underline">Use the comparison tools</Link> with numbers from your own bills and quotes.</p>
           </section>
 
-          <section id="videos">
-            <H2 id="videos-h" n={9}>Educational videos</H2>
-            {videos.length ? (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">{videos.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
-            ) : (
-              <div className="mt-6"><EmptyState title="Alice is working on it" action={<ButtonLink href="/community#video-idea" variant="ghost" size="sm">Suggest a video</ButtonLink>}>No videos on this bill yet.</EmptyState></div>
-            )}
-          </section>
+          {features.videos && (
+            <section id="videos">
+              <H2 id="videos-h" n={num('videos')}>Educational videos</H2>
+              {videos.length ? (
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">{videos.map((v) => <VideoCard key={v.slug} v={v} />)}</div>
+              ) : (
+                <div className="mt-6"><EmptyState title="Alice is working on it" action={<ButtonLink href="/community#video-idea" variant="ghost" size="sm">Suggest a video</ButtonLink>}>No videos on this bill yet.</EmptyState></div>
+              )}
+            </section>
+          )}
 
           <section id="articles">
-            <H2 id="articles-h" n={10}>Related articles</H2>
+            <H2 id="articles-h" n={num('articles')}>Related articles</H2>
             {articles.length ? (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">{articles.map((a) => <ArticleCard key={a.slug} a={a} showCategory={false} />)}</div>
             ) : (
@@ -204,7 +210,7 @@ export default async function CategoryPage({ params }: PageProps<'/categories/[s
           </section>
 
           <section id="faq">
-            <H2 id="faq-h" n={11}>Frequently asked questions</H2>
+            <H2 id="faq-h" n={num('faq')}>Frequently asked questions</H2>
             <div className="mt-6 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-white">
               {c.faqs.map((f) => (
                 <details key={f.q} className="group px-5 py-4">
@@ -219,14 +225,14 @@ export default async function CategoryPage({ params }: PageProps<'/categories/[s
           </section>
 
           <section id="by-state">
-            <H2 id="state-h" n={12}>What varies by state</H2>
+            <H2 id="state-h" n={num('by-state')}>What varies by state</H2>
             <p className="prose-billix mt-4"><Inline text={c.stateNotes.summary} citePrefix={cite} /></p>
             <p className="prose-billix mt-3"><strong>Who oversees it: </strong><Inline text={c.stateNotes.whoRegulates} citePrefix={cite} /></p>
             <ButtonLink href="/states" variant="ghost" className="mt-5" arrow>Find your state</ButtonLink>
           </section>
 
           <section id="shop">
-            <H2 id="shop-h" n={13}>Related products</H2>
+            <H2 id="shop-h" n={num('shop')}>Related products</H2>
             {products.length ? (
               <div className="mt-6 grid gap-4 sm:grid-cols-3">{products.map((p) => <ProductCard key={p.slug} p={p} />)}</div>
             ) : (

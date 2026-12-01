@@ -56,8 +56,8 @@ export default function HomePage() {
     faq: c.faqs[0]?.q,
   }))
   const videos = getVideos()
-  const feature = videos.find((v) => v.slug === 'electric-bill-line-by-line')!
-  const rail = videos.filter((v) => v.slug !== feature.slug && v.category !== 'channel')
+  const feature = videos.find((v) => v.slug === 'electric-bill-line-by-line')
+  const rail = videos.filter((v) => v.slug !== feature?.slug && v.category !== 'channel')
 
   return (
     <>
@@ -189,38 +189,40 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="videos" className="container-x py-20 sm:py-24">
-        <Reveal><Heading id="videos" action={more('/videos', 'Video library')}>Bills explained in a few minutes</Heading></Reveal>
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-          <Reveal>
-            <Link href={`/videos/${feature.slug}`} className="group block overflow-hidden rounded-[var(--radius-panel)] bg-teal-night">
-              <div className="relative aspect-video">
-                <Image src={feature.thumbnail} alt="" fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
-                <span className="absolute inset-0 grid place-items-center"><span className="grid size-20 place-items-center rounded-full bg-gold text-teal-night shadow-2xl transition group-hover:scale-110"><Play className="ml-1 size-8" fill="currentColor" aria-hidden /></span></span>
-              </div>
-              <div className="flex items-center justify-between gap-4 p-5 text-cream">
-                <p className="font-display text-xl font-bold leading-snug">{feature.title}</p>
-                <span className="shrink-0 rounded-md bg-cream/10 px-2 py-1 text-sm">{feature.duration}</span>
-              </div>
-            </Link>
-          </Reveal>
-          <ul className="grid gap-3">
-            {rail.slice(0, 4).map((v, i) => (
-              <Reveal as="li" key={v.slug} delay={i * 60}>
-                <Link href={`/videos/${v.slug}`} className="group flex items-center gap-4 rounded-2xl bg-paper p-2.5 pr-4 ring-1 ring-line transition hover:ring-teal/40">
-                  <span className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-xl bg-teal-night">
-                    <Image src={v.thumbnail} alt="" fill sizes="144px" className="object-cover object-top transition group-hover:scale-105" />
-                  </span>
-                  <span>
-                    <span className="text-xs font-bold text-teal-ink">{v.kind === 'short' ? 'Short' : 'Video'} · {v.duration}</span>
-                    <span className="mt-0.5 block font-display font-bold leading-snug text-teal-deep">{v.title}</span>
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {feature && (
+        <section aria-labelledby="videos" className="container-x py-20 sm:py-24">
+          <Reveal><Heading id="videos" action={more('/videos', 'Video library')}>Bills explained in a few minutes</Heading></Reveal>
+          <div className="mt-10 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <Reveal>
+              <Link href={`/videos/${feature.slug}`} className="group block overflow-hidden rounded-[var(--radius-panel)] bg-teal-night">
+                <div className="relative aspect-video">
+                  <Image src={feature.thumbnail} alt="" fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
+                  <span className="absolute inset-0 grid place-items-center"><span className="grid size-20 place-items-center rounded-full bg-gold text-teal-night shadow-2xl transition group-hover:scale-110"><Play className="ml-1 size-8" fill="currentColor" aria-hidden /></span></span>
+                </div>
+                <div className="flex items-center justify-between gap-4 p-5 text-cream">
+                  <p className="font-display text-xl font-bold leading-snug">{feature.title}</p>
+                  <span className="shrink-0 rounded-md bg-cream/10 px-2 py-1 text-sm">{feature.duration}</span>
+                </div>
+              </Link>
+            </Reveal>
+            <ul className="grid gap-3">
+              {rail.slice(0, 4).map((v, i) => (
+                <Reveal as="li" key={v.slug} delay={i * 60}>
+                  <Link href={`/videos/${v.slug}`} className="group flex items-center gap-4 rounded-2xl bg-paper p-2.5 pr-4 ring-1 ring-line transition hover:ring-teal/40">
+                    <span className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-xl bg-teal-night">
+                      <Image src={v.thumbnail} alt="" fill sizes="144px" className="object-cover object-top transition group-hover:scale-105" />
+                    </span>
+                    <span>
+                      <span className="text-xs font-bold text-teal-ink">{v.kind === 'short' ? 'Short' : 'Video'} · {v.duration}</span>
+                      <span className="mt-0.5 block font-display font-bold leading-snug text-teal-deep">{v.title}</span>
+                    </span>
+                  </Link>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* App, newsletter and bill questions, for individuals */}
       <section aria-labelledby="app-h" className="container-x pb-20 sm:pb-24">

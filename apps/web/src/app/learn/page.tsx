@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BookA, MapPinned, Newspaper, PlayCircle } from 'lucide-react'
+import { features } from '@/config/site'
 import { getAllArticles } from '@/lib/content'
 import { categoryIndex } from '@/content/category-index'
 import { ArticleCard } from '@/components/content/cards'
@@ -21,7 +22,7 @@ export default function LearnPage() {
       <PageHeader title="Guides that make your bills make sense" lede="Every article lists its sources, its publication and review dates, and where it applies." aside={<AliceFace mood="book" size={270} />}>
         <div className="flex flex-wrap gap-2">
           {[
-            { href: '/videos', label: 'Videos', I: PlayCircle },
+            ...(features.videos ? [{ href: '/videos', label: 'Videos', I: PlayCircle }] : []),
             { href: '/updates', label: 'Bill updates', I: Newspaper },
             { href: '/glossary', label: 'Glossary', I: BookA },
             { href: '/states', label: 'By state', I: MapPinned },

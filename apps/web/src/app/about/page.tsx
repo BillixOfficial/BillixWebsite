@@ -83,7 +83,7 @@ export default function AboutPage() {
             </div>
             <div className="border-t-2 border-teal-deep/80 pt-4">
               <h3 className="text-xl font-extrabold text-teal-deep">Free public resources</h3>
-              <p className="mt-2 text-muted">Guides to {inv.categories} bill categories, utility-bill guides for every state and D.C., {inv.glossaryTerms} glossary terms, calculators and videos with Alice, our illustrated explainer.</p>
+              <p className="mt-2 text-muted">Guides to {inv.categories} bill categories, utility-bill guides for every state and D.C., {inv.glossaryTerms} glossary terms{inv.publishedVideos > 0 ? ', calculators and videos with Alice, our illustrated explainer' : ' and calculators'}.</p>
               <Link href="/learn" className="mt-3 inline-block font-semibold text-teal-ink underline decoration-gold decoration-2 underline-offset-4">Explore free resources</Link>
             </div>
           </div>

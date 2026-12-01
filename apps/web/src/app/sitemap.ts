@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { siteUrl } from '@/config/site'
+import { features, siteUrl } from '@/config/site'
 import { getAllArticles, getCategories, getVideos } from '@/lib/content'
 import { states } from '@/content/states'
 import { infoPages } from '@/content/pages'
@@ -8,7 +8,7 @@ import { collections } from '@/content/products'
 import { segments } from '@/content/organizations'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPaths = ['/', '/categories', '/learn', '/videos', '/updates', '/glossary', '/tools', '/tools/electricity-cost', '/compare', '/compare/electricity-plans', '/shop', '/community', '/community/guidelines', '/app', '/social', '/states', '/ask-alice', '/newsletter', '/meet-alice', '/contact', '/about']
+  const staticPaths = ['/', '/categories', '/learn', ...(features.videos ? ['/videos'] : []), '/updates', '/glossary', '/tools', '/tools/electricity-cost', '/compare', '/compare/electricity-plans', '/shop', '/community', '/community/guidelines', '/app', '/social', '/states', '/ask-alice', '/newsletter', '/meet-alice', '/contact', '/about']
   const organizationPaths = ['/organizations', '/organizations/programs', '/organizations/financial-readiness', '/organizations/workshops', '/organizations/curriculum-licensing', '/organizations/sponsored-programs', '/organizations/utility-assistance', '/organizations/resources', '/organizations/contact', ...segments.map((s) => `/organizations/${s.slug}`)]
   const entries: MetadataRoute.Sitemap = [...staticPaths, ...organizationPaths].map((p) => ({ url: siteUrl(p) }))
   for (const c of getCategories()) entries.push({ url: siteUrl(`/categories/${c.slug}`), lastModified: c.lastReviewed })

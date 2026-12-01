@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo'
 
 /**
  * Bill of the Month (the monthly drawing) closed to new entries on November 30, 2026.
- * The address stays live because videos and old posts link here; it now points
+ * The address stays live because old videos and posts link here; it now points
  * people to the bill-question form instead.
  */
 export const metadata = pageMetadata({
@@ -33,9 +33,8 @@ export default function BillOfTheMonthPage() {
           </section>
           <aside className="space-y-5 text-[0.98rem] text-muted">
             <p>
-              Looking for a quick answer? Start with the <Link href="/categories" className="font-semibold text-teal-ink underline">bill guides</Link>, the{' '}
-              <Link href="/glossary" className="font-semibold text-teal-ink underline">glossary</Link> or the{' '}
-              <Link href="/videos" className="font-semibold text-teal-ink underline">videos with Alice</Link>.
+              Looking for a quick answer? Start with the <Link href="/categories" className="font-semibold text-teal-ink underline">bill guides</Link> or the{' '}
+              <Link href="/glossary" className="font-semibold text-teal-ink underline">glossary</Link>.
             </p>
             <p>
               If you entered Bill of the Month before it closed, the{' '}
